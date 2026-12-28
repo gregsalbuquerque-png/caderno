@@ -13,7 +13,7 @@ Confesso que, por conta da viagem durante o feriado do Natal, tomei a liberdade 
 
 Aqui, não gostaria de falar sobre a invasão em si, tendo em vista que ainda existe muito pano para desenrolar, mas sim falar um pouco sobre as reações aqui no nosso paraíso tropical verde e amarelo, e como uma parcela enorme do nosso povo parece estar presa a ideais ultrapassados da Guerra Fria.
 
-Assim como praticamente tudo nesse cercado de terra no Atlântico Sul, em quem você votou nas eleições presidenciais do dia 25 de outubro define como você enxerga as notícias desta segunda-feira ensolarada: um ato de justiça divina entregue pelo emissário do nosso Senhor na Terra ou uma afronta à soberania e liberdade dos bravos cubanos.
+Assim como praticamente tudo nesse cercado de terra no Atlântico Sul, em quem você votou nas eleições presidenciais do dia 25 de outubro define como você enxerga as notícias desta segunda-feira ensolarada: *um ato de justiça divina entregue pelo emissário do nosso Senhor na Terra ou uma afronta à soberania e liberdade dos bravos cubanos.*
 
 Ambos possuem verdades em suas formas de pensar e analisar a situação que se arrasta no Caribe, mas pecam, de maneiras idênticas, em estarem presos a conceitos que já não mais se aplicam na geopolítica global, e que, se não implicarmos o suficiente com essa visão de mundo decrépita, nossa nação nunca conseguirá ser levada a sério entre os tomadores de decisões globais.
 
