@@ -1,0 +1,178 @@
+---
+interface Props {
+  title: string;
+  kicker: string;
+}
+
+const { title, kicker } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<div class="share" data-title={title} data-kicker={kicker} data-url={url}>
+  <p class="share-label">Compartilhar</p>
+  <button type="button" class="share-button share-story" disabled>Preparando story…</button>
+  <a class="share-button" href={`https://wa.me/?text=${encodeURIComponent(url)}`} target="_blank" rel="noopener">
+    Enviar no WhatsApp
+  </a>
+  <p class="share-status" role="status"></p>
+</div>
+
+<script>
+  const WIDTH = 1080;
+  const HEIGHT = 1920;
+  const MARGIN = 100;
+  const TEXT_WIDTH = WIDTH - MARGIN * 2;
+  const SERIF = "Georgia, 'Times New Roman', serif";
+
+  const box = document.querySelector<HTMLElement>('.share')!;
+  const button = box.querySelector<HTMLButtonElement>('.share-story')!;
+  const status = box.querySelector<HTMLElement>('.share-status')!;
+  const { title = '', kicker = '', url = '' } = box.dataset;
+
+  // Primeiros parágrafos do texto, sem nota do autor, rodapé ou numeração de partes.
+  function excerpt() {
+    const paragraphs: string[] = [];
+    for (const p of document.querySelectorAll('#texto p')) {
+      if (p.closest('blockquote, .footnotes')) continue;
+      const copy = p.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('sup').forEach((el) => el.remove());
+      copy.querySelectorAll('br').forEach((el) => el.replaceWith('\n'));
+      const text = (copy.textContent ?? '').replace(/\n\s*/g, '\n').trim();
+      if (text && !/^\d+$/.test(text)) paragraphs.push(text);
+      if (paragraphs.length === 3) break;
+    }
+    return paragraphs;
+  }
+
+  function wrap(ctx: CanvasRenderingContext2D, text: string) {
+    const lines: string[] = [];
+    for (const verse of text.split('\n')) {
+      let line = '';
+      for (const word of verse.split(/\s+/)) {
+        const next = line ? `${line} ${word}` : word;
+        if (line && ctx.measureText(next).width > TEXT_WIDTH) {
+          lines.push(line);
+          line = word;
+        } else line = next;
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  async function loadPhoto() {
+    const source = document.querySelector<HTMLImageElement>('#texto img');
+    if (!source) return null;
+    const photo = new Image();
+    photo.src = source.src;
+    try {
+      await photo.decode();
+      return photo;
+    } catch {
+      return null;
+    }
+  }
+
+  async function buildStory() {
+    const canvas = document.createElement('canvas');
+    canvas.width = WIDTH;
+    canvas.height = HEIGHT;
+    const ctx = canvas.getContext('2d')!;
+
+    ctx.fillStyle = '#f6f1e7';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.strokeStyle = '#d8cdb4';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(44, 44, WIDTH - 88, HEIGHT - 88);
+    ctx.textAlign = 'center';
+
+    // O topo fica livre porque o Instagram cobre essa faixa com o nome do perfil.
+    let y = 230;
+    const photo = await loadPhoto();
+    if (photo) {
+      const height = Math.min(640, (TEXT_WIDTH * photo.height) / photo.width);
+      const scale = Math.max(TEXT_WIDTH / photo.width, height / photo.height);
+      const sourceWidth = TEXT_WIDTH / scale;
+      ctx.drawImage(photo, (photo.width - sourceWidth) / 2, 0, sourceWidth, height / scale, MARGIN, y, TEXT_WIDTH, height);
+      y += height + 90;
+    } else {
+      y += 90;
+    }
+
+    ctx.fillStyle = '#7d7263';
+    ctx.font = `30px ${SERIF}`;
+    ctx.fillText(kicker.toUpperCase().split('').join('\u200a\u200a'), WIDTH / 2, y);
+    y += 40;
+    ctx.fillRect(WIDTH / 2 - 40, y, 80, 2);
+    y += 90;
+
+    ctx.fillStyle = '#2b2621';
+    const titleSize = title.length > 40 ? 60 : 76;
+    ctx.font = `${titleSize}px ${SERIF}`;
+    for (const line of wrap(ctx, title)) {
+      ctx.fillText(line, WIDTH / 2, y);
+      y += titleSize * 1.2;
+    }
+    y += 40;
+
+    // O trecho termina antes da área reservada para a figurinha de link.
+    const limit = 1470;
+    const lineHeight = 58;
+    ctx.font = `40px ${SERIF}`;
+    const lines = excerpt().flatMap((text) => [...wrap(ctx, text), '']);
+    const fits = Math.max(0, Math.floor((limit - y) / lineHeight) + 1);
+    const shown = lines.slice(0, fits);
+    while (shown.length && !shown[shown.length - 1]) shown.pop();
+    if (shown.length && lines.slice(shown.length).some(Boolean)) {
+      shown[shown.length - 1] = `${shown[shown.length - 1].replace(/[\s.,;:!?]+$/, '')}…`;
+    }
+    for (const line of shown) {
+      ctx.fillText(line, WIDTH / 2, y);
+      y += line ? lineHeight : lineHeight * 0.6;
+    }
+
+    ctx.fillStyle = '#2b2621';
+    ctx.font = `italic 40px ${SERIF}`;
+    ctx.fillText('Caderno por Gregory de Albuquerque', WIDTH / 2, 1700);
+    ctx.fillStyle = '#7d7263';
+    ctx.font = `28px ${SERIF}`;
+    ctx.fillText(new URL(url).host, WIDTH / 2, 1755);
+
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((result) => (result ? resolve(result) : reject()), 'image/png'),
+    );
+    return new File([blob], 'story.png', { type: 'image/png' });
+  }
+
+  buildStory().then(
+    (file) => {
+      button.disabled = false;
+      button.textContent = 'Story no Instagram';
+
+      button.addEventListener('click', () => {
+        // Sem await: copiar e compartilhar precisam acontecer dentro do mesmo toque.
+        const copied = navigator.clipboard?.writeText(url).then(() => true, () => false) ?? Promise.resolve(false);
+        const report = async (message: string) => {
+          status.textContent = `${message}${(await copied) ? ' Link copiado: no Instagram, adicione a figurinha “Link” e cole.' : ''}`;
+        };
+
+        if (navigator.canShare?.({ files: [file] })) {
+          report('Escolha o Instagram.');
+          navigator.share({ files: [file] }).catch((error) => {
+            if (error.name !== 'AbortError') report('Não foi possível abrir o menu.');
+          });
+        } else {
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(file);
+          link.download = file.name;
+          link.click();
+          URL.revokeObjectURL(link.href);
+          report('Imagem baixada.');
+        }
+      });
+    },
+    () => {
+      button.textContent = 'Story indisponível';
+    },
+  );
+</script>

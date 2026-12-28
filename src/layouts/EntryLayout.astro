@@ -1,5 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ShareButtons from '../components/ShareButtons.astro';
+import { SECTIONS } from '../utils/sections';
 
 interface Props {
   title: string;
@@ -19,9 +21,12 @@ const formattedDate = date.toLocaleDateString('pt-BR', {
   day: 'numeric',
   timeZone: 'UTC',
 });
+
+const pagePath = Astro.url.pathname.replace(/^\/|\/$/g, '');
+const kicker = Object.values(SECTIONS).find((section) => pagePath.startsWith(`${section.path}/`))?.singular ?? '';
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={`/og/${pagePath}.jpg`}>
   <a class="back-link" href={backHref}>&larr; {backLabel}</a>
   <article>
     <h1>{title}</h1>
@@ -36,8 +41,9 @@ const formattedDate = date.toLocaleDateString('pt-BR', {
         </span>
       )}
     </p>
-    <div class={poem ? 'poem' : undefined}>
+    <div id="texto" class={poem ? 'poem' : undefined}>
       <slot />
     </div>
   </article>
+  <ShareButtons title={title} kicker={kicker} />
 </BaseLayout>

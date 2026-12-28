@@ -149,6 +149,46 @@ sup a {
   text-decoration: none;
 }
 
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 3rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.share-label,
+.share-status {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.share-button {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid var(--color-muted);
+  border-radius: 3px;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.share-button:hover {
+  background: var(--color-code-bg);
+}
+
+.share-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .site-header {
   padding-top: 3rem;
   padding-bottom: 1.5rem;

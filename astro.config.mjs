@@ -3,8 +3,11 @@ import remarkBreaks from 'remark-breaks';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://example.vercel.app',
+  site: 'https://caderno-gray.vercel.app',
   output: 'static',
+  vite: {
+    ssr: { external: ['@resvg/resvg-js'] },
+  },
   markdown: {
     remarkPlugins: [remarkBreaks],
     shikiConfig: {
